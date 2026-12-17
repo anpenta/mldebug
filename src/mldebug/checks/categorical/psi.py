@@ -55,7 +55,7 @@ class CategoricalPSICheck:
 
         ref_counts, cur_counts = _count_categories(reference, current)
 
-        psi = self._compute_psi_from_counts(ref_counts, cur_counts)
+        psi = self._compute_psi(ref_counts, cur_counts)
         threshold = max(
             self.threshold,
             _compute_noise_threshold(
@@ -80,11 +80,6 @@ class CategoricalPSICheck:
         return None
 
     def _compute_psi(
-        self, reference: NDArray[np.str_], current: NDArray[np.str_]
-    ) -> float:
-        return self._compute_psi_from_counts(*_count_categories(reference, current))
-
-    def _compute_psi_from_counts(
         self, ref_counts: NDArray[np.int_], cur_counts: NDArray[np.int_]
     ) -> float:
         p = _smooth(ref_counts, self.smoothing)
