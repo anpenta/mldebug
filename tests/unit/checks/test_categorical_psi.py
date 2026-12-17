@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from mldebug.checks.categorical.psi import CategoricalPSICheck
+from mldebug.checks.categorical.psi import CategoricalPSICheck, _count_categories
 from mldebug.runtime.feature_context import FeatureContext
 
 
@@ -56,7 +56,7 @@ def test_categorical_psi_check_does_not_trigger_for_stable_distribution() -> Non
 def test_categorical_psi_returns_positive_values_for_distribution_shift(
     reference: NDArray[np.str_], current: NDArray[np.str_]
 ) -> None:
-    psi = CategoricalPSICheck()._compute_psi(reference=reference, current=current)
+    psi = CategoricalPSICheck()._compute_psi(*_count_categories(reference, current))
 
     assert np.isfinite(psi)
     assert psi > 0
@@ -65,7 +65,7 @@ def test_categorical_psi_returns_positive_values_for_distribution_shift(
 def test_categorical_psi_is_zero_for_identical_distributions() -> None:
     data = np.array(["A", "A", "B", "C", "C"], dtype=str)
 
-    psi = CategoricalPSICheck()._compute_psi(reference=data, current=data)
+    psi = CategoricalPSICheck()._compute_psi(*_count_categories(data, data))
 
     assert np.isclose(psi, 0.0)
 
@@ -77,8 +77,41 @@ def test_categorical_psi_is_invariant_to_category_order() -> None:
     cur1 = np.array(["A", "A", "B", "C"], dtype=str)
     cur2 = np.array(["C", "B", "A", "A"], dtype=str)
 
-    psi1 = CategoricalPSICheck()._compute_psi(reference=ref1, current=cur1)
-    psi2 = CategoricalPSICheck()._compute_psi(reference=ref2, current=cur2)
+    psi1 = CategoricalPSICheck()._compute_psi(*_count_categories(ref1, cur1))
+    psi2 = CategoricalPSICheck()._compute_psi(*_count_categories(ref2, cur2))
 
     assert np.isfinite(psi1)
     assert np.isclose(psi1, psi2)
+
+
+def test_categorical_psi_check_ignores_noise_across_many_categories() -> None:
+    # 200 categories with 5 rows each on average, drawn from the same distribution.
+    rng = np.random.default_rng(0)
+    reference = rng.integers(0, 200, 1_000).astype(str)
+    current = rng.integers(0, 200, 1_000).astype(str)
+
+    context = FeatureContext(feature="feature_1", reference=reference, current=current)
+
+    assert CategoricalPSICheck()(context) is None
+
+
+def test_categorical_psi_check_reports_noise_threshold_when_above_minimum() -> None:
+    reference = np.array([str(i % 50) for i in range(200)])
+    current = np.array(["0"] * 100 + [str(i % 50) for i in range(100)])
+
+    context = FeatureContext(feature="feature_1", reference=reference, current=current)
+
+    issue = CategoricalPSICheck(threshold=0.2)(context)
+
+    # Noise threshold: (1/200 + 1/200) * chi2.ppf(0.95, 49 degrees of freedom).
+    assert issue is not None
+    assert issue.threshold == pytest.approx(0.6634, abs=1e-4)
+
+
+def test_categorical_psi_is_bounded_for_categories_on_one_side() -> None:
+    reference = np.array(["ES", "ES", "FR"])
+    current = np.array(["ES", "DE", "DE"])
+
+    psi = CategoricalPSICheck()._compute_psi(*_count_categories(reference, current))
+
+    assert psi < 2

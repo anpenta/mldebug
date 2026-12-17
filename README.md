@@ -101,7 +101,6 @@ for issue in report.issues:
 
 ```text
 [WARNING] range_anomaly - age: 1 values outside [20.0000, 22.0000]
-[WARNING] psi_drift - country: PSI drift detected (18.0152)
 [WARNING] unseen_categories - country: 1 unseen categories detected (e.g. ['DE'])
 ```
 
@@ -113,10 +112,10 @@ print(report.summary())
 
 ```json
 {
-  "total": 3,
+  "total": 2,
   "by_severity": {
     "info": 0,
-    "warning": 3,
+    "warning": 2,
     "critical": 0
   },
   "status": "issues_detected"
@@ -140,15 +139,6 @@ print(report.to_dict())
       "feature": "age",
       "value": 1.0,
       "threshold": 0.0
-    },
-    {
-      "name": "psi_drift",
-      "metric": "psi",
-      "severity": "warning",
-      "message": "country: PSI drift detected (18.0152)",
-      "feature": "country",
-      "value": 18.01521528247136,
-      "threshold": 0.2
     },
     {
       "name": "unseen_categories",
@@ -186,12 +176,12 @@ print(report.score())
 
 ```json
 {
-  "overall_score": 77.5,
+  "overall_score": 85.0,
   "feature_scores": {
     "age": 85.0,
-    "country": 70.0
+    "country": 85.0
   },
-  "status": "warning",
+  "status": "pass",
   "system_issue_count": 0
 }
 ```
