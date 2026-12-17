@@ -6,6 +6,7 @@ from numpy.typing import ArrayLike
 from mldebug.domain.feature_type import FeatureType
 from mldebug.domain.issue import Issue, Severity
 from mldebug.inference.feature_type import infer_feature_type
+from mldebug.preprocessing.shared import is_numeric_dtype
 
 
 def analyze_schema(
@@ -127,11 +128,7 @@ def _detect_type_mismatches(
         if ref is None or cur is None:
             continue
 
-        values = np.concatenate(
-            [np.asarray(ref, dtype=object), np.asarray(cur, dtype=object)]
-        )
-
-        if infer_feature_type(values) != declared_type:
+        if infer_feature_type(_combine(ref, cur)) != declared_type:
             issues.append(
                 Issue(
                     name="feature_type_mismatch",
@@ -146,3 +143,15 @@ def _detect_type_mismatches(
             )
 
     return issues
+
+
+def _combine(reference: ArrayLike, current: ArrayLike) -> ArrayLike:
+    # Keep matching numeric dtypes numeric so inference can skip string conversion.
+    if is_numeric_dtype(reference) and is_numeric_dtype(current):
+        ref, cur = np.asarray(reference), np.asarray(current)
+        if ref.dtype == cur.dtype:
+            return np.concatenate([ref, cur])
+
+    return np.concatenate(
+        [np.asarray(reference, dtype=object), np.asarray(current, dtype=object)]
+    )

@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+import numpy as np
+
 from mldebug.domain.issue import Issue, Severity
 from mldebug.runtime.feature_context import FeatureContext
 
@@ -39,16 +41,14 @@ class CategoricalUnseenCategoryCheck:
         current = context.current
         feature = context.feature
 
-        ref_set = set(reference)
-        cur_set = set(current)
-
-        unseen = cur_set - ref_set
+        # Sorted, so the examples in the message are deterministic.
+        unseen = np.setdiff1d(current, reference)
         unseen_count = len(unseen)
 
         if unseen_count == 0:
             return None
 
-        examples = list(map(str, list(unseen)[: self.max_examples]))
+        examples = [str(x) for x in unseen[: self.max_examples]]
 
         return Issue(
             name="unseen_categories",

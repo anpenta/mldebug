@@ -65,3 +65,16 @@ def test_unseen_category_check_returns_none_for_empty_current() -> None:
     issue = CategoricalUnseenCategoryCheck()(context)
 
     assert issue is None
+
+
+def test_unseen_category_check_lists_examples_in_sorted_order() -> None:
+    context = FeatureContext(
+        feature="color",
+        reference=np.array(["red"]),
+        current=np.array(["teal", "green", "blue", "pink"]),
+    )
+
+    issue = CategoricalUnseenCategoryCheck(max_examples=3)(context)
+
+    assert issue is not None
+    assert "['blue', 'green', 'pink']" in issue.message
