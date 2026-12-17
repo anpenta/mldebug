@@ -1,7 +1,12 @@
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from .shared import compute_present_mask, is_numeric_vector, normalize_str_array
+from .shared import (
+    compute_present_mask,
+    is_numeric_dtype,
+    is_numeric_vector,
+    normalize_str_array,
+)
 
 
 def normalize_numeric(values: ArrayLike) -> NDArray[np.floating]:
@@ -9,6 +14,9 @@ def normalize_numeric(values: ArrayLike) -> NDArray[np.floating]:
 
     Non-numeric values are converted to NaN.
     """
+    if is_numeric_dtype(values):
+        return np.asarray(values).astype(float)
+
     arr = normalize_str_array(values)
 
     out = np.full(arr.shape, np.nan, dtype=float)
@@ -28,7 +36,10 @@ def normalize_categorical(values: ArrayLike) -> NDArray[np.str_]:
     """
     arr = normalize_str_array(values)
 
-    present = compute_present_mask(arr)
+    if not is_numeric_dtype(values):
+        arr[~compute_present_mask(arr)] = ""
+    elif (numeric := np.asarray(values)).dtype.kind == "f":
+        # NaN is the only number whose string form is missing-like.
+        arr[np.isnan(numeric)] = ""
 
-    arr[~present] = ""
     return arr

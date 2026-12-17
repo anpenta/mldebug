@@ -1,7 +1,5 @@
 from dataclasses import dataclass
 
-from scipy.stats import ks_2samp
-
 from mldebug.domain.issue import Issue, Severity
 from mldebug.runtime.feature_context import FeatureContext
 
@@ -41,6 +39,9 @@ class NumericKSTestCheck:
         reference = context.reference
         current = context.current
         feature = context.feature
+
+        # Imported here because scipy.stats dominates the package import time.
+        from scipy.stats import ks_2samp
 
         p_value = ks_2samp(reference, current).pvalue
 

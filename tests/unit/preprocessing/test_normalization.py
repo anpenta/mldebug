@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from mldebug.preprocessing.normalization import normalize_categorical, normalize_numeric
+from mldebug.types import Array
 
 
 @pytest.mark.parametrize(
@@ -56,3 +57,23 @@ def test_categorical_values_are_normalized_and_missing_values_are_filled(
 
     assert np.array_equal(out, np.array(expected))
     assert out.dtype.type is np.str_
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        np.array([1.0, np.nan, -0.0, 0.0, np.inf, 1e16, 0.1]),
+        np.array([3, -2, 0], dtype=np.int64),
+        np.array([7, 255], dtype=np.uint8),
+        np.array([], dtype=float),
+    ],
+)
+def test_numeric_arrays_normalize_as_their_string_form_would(data: Array) -> None:
+    as_strings = data.astype(str).astype(object)
+
+    assert np.array_equal(
+        normalize_numeric(data), normalize_numeric(as_strings), equal_nan=True
+    )
+    assert np.array_equal(
+        normalize_categorical(data), normalize_categorical(as_strings)
+    )
