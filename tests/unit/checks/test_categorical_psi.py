@@ -114,5 +114,4 @@ def test_categorical_psi_is_bounded_for_categories_on_one_side() -> None:
 
     psi = CategoricalPSICheck()._compute_psi(*_count_categories(reference, current))
 
-    # Clipping missing categories to a tiny probability made this about 18.
     assert psi < 2
