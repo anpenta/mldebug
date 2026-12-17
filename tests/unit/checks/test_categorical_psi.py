@@ -103,9 +103,9 @@ def test_categorical_psi_check_reports_noise_threshold_when_above_minimum() -> N
 
     issue = CategoricalPSICheck(threshold=0.2)(context)
 
+    # Noise threshold: (1/200 + 1/200) * chi2.ppf(0.95, 49 degrees of freedom).
     assert issue is not None
-    assert issue.threshold is not None
-    assert issue.threshold > 0.2
+    assert issue.threshold == pytest.approx(0.6634, abs=1e-4)
 
 
 def test_categorical_psi_is_bounded_for_categories_on_one_side() -> None:
