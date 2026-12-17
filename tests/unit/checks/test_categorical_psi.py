@@ -82,3 +82,37 @@ def test_categorical_psi_is_invariant_to_category_order() -> None:
 
     assert np.isfinite(psi1)
     assert np.isclose(psi1, psi2)
+
+
+def test_categorical_psi_check_ignores_noise_across_many_categories() -> None:
+    # 200 categories with 5 rows each on average, drawn from the same distribution.
+    rng = np.random.default_rng(0)
+    reference = rng.integers(0, 200, 1_000).astype(str)
+    current = rng.integers(0, 200, 1_000).astype(str)
+
+    context = FeatureContext(feature="feature_1", reference=reference, current=current)
+
+    assert CategoricalPSICheck()(context) is None
+
+
+def test_categorical_psi_check_reports_noise_threshold_when_above_minimum() -> None:
+    reference = np.array([str(i % 50) for i in range(200)])
+    current = np.array(["0"] * 100 + [str(i % 50) for i in range(100)])
+
+    context = FeatureContext(feature="feature_1", reference=reference, current=current)
+
+    issue = CategoricalPSICheck(threshold=0.2)(context)
+
+    assert issue is not None
+    assert issue.threshold is not None
+    assert issue.threshold > 0.2
+
+
+def test_categorical_psi_is_bounded_for_categories_on_one_side() -> None:
+    reference = np.array(["ES", "ES", "FR"])
+    current = np.array(["ES", "DE", "DE"])
+
+    psi = CategoricalPSICheck()._compute_psi(reference=reference, current=current)
+
+    # Clipping missing categories to a tiny probability made this about 18.
+    assert psi < 2
