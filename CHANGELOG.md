@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [0.9.12] - 2026-12-22
+
+Covers everything since 0.9.0. The version that introduced each change is in brackets.
+
+### Changed
+- Categorical drift (PSI) is reported only when it exceeds both the 0.2 threshold and the level expected from sampling noise, so small samples and features with many categories raise fewer false alarms (0.9.11)
+- Categories present in only one dataset no longer inflate the PSI value (0.9.11)
+- Faster validation, especially for numeric arrays, and faster package import (0.9.10)
+
+### Fixed
+- Numeric features with few distinct values are no longer flagged as type mismatches (0.9.11)
+- Features declared as categorical are no longer flagged as type mismatches (0.9.11)
+- Example values in unseen category messages always appear in the same order (0.9.10)
+
 ## [0.9.0] - 2026-08-31
 
 ### Added
