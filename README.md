@@ -64,7 +64,7 @@ print(report.has_critical_issues())
 
 ## Schema inference
 
-mlbebug offers a convenience helper for schema inference in case you don't have a schema.
+mldebug offers a convenience helper for schema inference in case you don't have a schema.
 
 ```python
 from mldebug import infer_schema
@@ -198,9 +198,16 @@ Interpretation:
 Use `report.score()` for overall quality thresholds and convenience helpers for readable issue-based decision logic.
 
 ```python
-from mldebug import Severity, validate
+from mldebug import Severity, infer_schema, validate
 
-report = validate(reference=train_df, current=prod_df)
+reference = train_df.to_dict("list")
+current = prod_df.to_dict("list")
+
+report = validate(
+    reference=reference,
+    current=current,
+    schema=infer_schema(reference),
+)
 quality = report.score()
 
 if report.has_critical_issues():
