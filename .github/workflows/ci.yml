@@ -42,7 +42,7 @@ jobs:
               run: uv run poe ${{ matrix.python == '3.12' && 'test-cov' || 'test' }}
             - name: Upload coverage
               if: matrix.python == '3.12'
-              uses: codecov/codecov-action@v5
+              uses: codecov/codecov-action@v7
               with:
                   files: coverage.xml
 
